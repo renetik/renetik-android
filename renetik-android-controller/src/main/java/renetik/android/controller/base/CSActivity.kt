@@ -31,12 +31,6 @@ abstract class CSActivity : AppCompatActivity(), CSVisibility, CSHasContext, CSV
 
     //CSHasContext
     override val context: Context get() = this
-
-    override fun recreate() {
-        destruct()
-        super.recreate()
-    }
-
     final override val registrations = CSRegistrationsMap(debugClassName)
     final override val eventDestruct = event<Unit>()
     override val isDestructed: Boolean get() = registrations.isCanceled
