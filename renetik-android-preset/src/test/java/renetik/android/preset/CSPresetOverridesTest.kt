@@ -262,6 +262,23 @@ class CSPresetOverridesTest {
     }
 
     @Test
+    fun linkingTheItemAPresetWasSavedIntoLoadsNothingAndLeavesNoChange() {
+        loadSession(mapOf("pan" to "9"))
+        track.property(parent, "isMute", false)
+        val saved = singles.createItem("saved", userCategory)
+        saved.store.reload(mapOf("volume" to "1", "pan" to "9", "isMute" to "false"))
+        var loads = 0
+        track.eventLoadData.listen { loads++ }
+
+        track.linkSaved(saved)
+
+        assertEquals(0, loads)
+        assertEquals(saved.id, preset.store.getString(track.listItem.key))
+        assertEquals(9, pan.value)
+        assertEquals(emptyMap<String, Any?>(), track.overrides.changes)
+    }
+
+    @Test
     fun reloadingThePresetFromItsItemDropsWhatItsParentStored() {
         loadSession(mapOf("pan" to "9"))
 

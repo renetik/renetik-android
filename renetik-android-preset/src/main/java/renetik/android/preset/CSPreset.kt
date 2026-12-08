@@ -164,12 +164,25 @@ class CSPreset<PresetListItem : CSPresetItem,
     suspend fun saveAsCurrent() = save(listItem.value)
 
     /**
-     * Runs [onSaveToItem], then fires [eventSave]. A failing step reaches the caller and
-     * [eventSave] does not fire. [edit] changes the data the step saves into the item.
+     * Runs [onSaveToItem] and [onSaved], then fires [eventSave]. A failing step reaches the caller
+     * and [eventSave] does not fire. [edit] changes the data the step saves into the item.
      */
-    suspend fun save(item: PresetListItem, edit: (CSStore) -> Unit = {}) = mutex.withLock {
+    suspend fun save(
+        item: PresetListItem, onSaved: () -> Unit = {}, edit: (CSStore) -> Unit = {}
+    ) = mutex.withLock {
         onSaveToItem(item, edit)
+        onSaved()
         eventSave.fire(item)
+    }
+
+    /**
+     * Selects [item], which holds what this preset was just saved as, without loading it. Takes up
+     * the keys only [item] stores, as a load does, so none of them counts as removed from it.
+     */
+    fun linkSaved(item: PresetListItem) {
+        listItem.linkWithoutLoad(item)
+        val itemOnlyData = item.store.data - store.data.keys
+        if (itemOnlyData.isNotEmpty()) store.load(itemOnlyData)
     }
 
     suspend fun delete(item: PresetListItem) {
