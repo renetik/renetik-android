@@ -18,6 +18,10 @@ inline fun <T> Result<T>.finally(action: () -> Unit) = apply {
     action()
 }
 
+inline fun <T> Result<T>.finallyAndThrow(action: () -> Unit) = finally {
+    action()
+}.getOrThrow()
+
 inline fun <T> Result<T>.logError() = apply { onFailure { logError(it) } }
 inline fun <T> Result<T>.logWarn() = apply { onFailure { logWarn(it) } }
 
