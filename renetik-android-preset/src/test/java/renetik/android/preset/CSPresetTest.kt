@@ -16,7 +16,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import renetik.android.core.kotlin.collections.at
 import renetik.android.core.kotlin.collections.second
-import renetik.android.core.lang.variable.assign
 import renetik.android.preset.model.CSPresetTestParentClass
 import renetik.android.preset.model.ChildPresetItemId2
 import renetik.android.preset.model.ChildPropertyInitialValue
@@ -79,7 +78,7 @@ class CSPresetTest {
         val parentPropertyNewValue2 = ParentPropertyNewValue2
         parent.property.value = parentPropertyNewValue2
 
-        parent.parentPreset.reloadInternal()
+        parent.parentPreset.reloadImmediate()
         assertEquals(ParentPropertyInitialValue, parent.property.value)
     }
 
@@ -102,7 +101,7 @@ class CSPresetTest {
         val item = parent.children.first().childPreset1.list
             .createItem(ChildPresetItemId2, category = defaultCategory)
         parent.children.first().childPreset1.save(item)
-        parent.children.first().childPreset1.listItem assign item
+        parent.children.first().childPreset1.loadImmediate(item)
 
         assertEquals(
             ChildPropertyNewValue0, parent.children.first()
@@ -113,7 +112,7 @@ class CSPresetTest {
                 .childPreset1.listItem.value.id
         )
 
-        parent.parentPreset.reloadInternal()
+        parent.parentPreset.reloadImmediate()
         advanceUntilIdle()
         assertEquals(
             ClearChildPresetItemId, parent.children.first()
@@ -140,7 +139,7 @@ class CSPresetTest {
             expected = ChildPropertyNewValue0,
             actual = parent.children.first().childPreset1Props.first().value
         )
-        parent.parentPreset.reloadInternal()
+        parent.parentPreset.reloadImmediate()
         advanceUntilIdle()
         assertEquals(
             ChildPropertyInitialValue, parent.children.first()
@@ -165,21 +164,21 @@ class CSPresetTest {
         val item2 = parent.parentPreset.list.createItem(
             ParentPresetItemId2, category = defaultCategory)
         parent.parentPreset.save(item2)
-        parent.parentPreset.reloadInternal()
+        parent.parentPreset.reloadImmediate()
         advanceUntilIdle()
         assertEquals(
             ChildPropertyInitialValue, parent.children.first()
                 .childPreset1Props.first().value
         )
 
-        parent.parentPreset.listItem.value = parent.parentPreset.list[2]
+        parent.parentPreset.loadImmediate(parent.parentPreset.list[2])
         advanceUntilIdle()
         assertEquals(
             ChildPropertyNewValue1, parent.children.first()
                 .childPreset1Props.first().value
         )
 
-        parent.parentPreset.listItem.value = parent.parentPreset.list[1]
+        parent.parentPreset.loadImmediate(parent.parentPreset.list[1])
         advanceUntilIdle()
         assertEquals(
             ChildPropertyNewValue0, parent.children.first()
@@ -203,14 +202,14 @@ class CSPresetTest {
                 .childPreset1Props.at(1)!!.value
         )
 
-        parent.parentPreset.reloadInternal()
+        parent.parentPreset.reloadImmediate()
         advanceUntilIdle()
         assertEquals(
             ChildPropertyInitialValue, parent.children.second()
                 .childPreset1Props.at(1)!!.value
         )
 
-        parent.parentPreset.listItem.value = parent.parentPreset.list[1]
+        parent.parentPreset.loadImmediate(parent.parentPreset.list[1])
         advanceUntilIdle()
         assertEquals(
             ChildPropertyNewValue2, parent.children.first()

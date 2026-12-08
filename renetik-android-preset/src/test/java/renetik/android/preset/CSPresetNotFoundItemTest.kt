@@ -16,7 +16,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import renetik.android.core.base.CSTestApplication
-import renetik.android.core.lang.variable.assign
 import renetik.android.event.lifecycle.CSModel
 import renetik.android.preset.CSPreset.Companion.CSPreset
 import renetik.android.preset.model.ClearPresetItemId
@@ -53,7 +52,7 @@ class CSPresetNotFoundItemTest {
         session.store.reload(mapOf(
             child.listItem.key to "copied", child.store.key to mapOf("value" to "7")
         ))
-        preset.listItem assign session
+        preset.loadImmediate(session)
     }
 
     @After
@@ -92,7 +91,7 @@ class CSPresetNotFoundItemTest {
 
     @Test
     fun selectingAnItemReplacesTheKeptId() = runTest {
-        child.listItem assign list.items.first()
+        child.loadImmediate(list.items.first())
 
         preset.save(session)
 
@@ -102,9 +101,9 @@ class CSPresetNotFoundItemTest {
     @Test
     fun linkingAnIdNotInTheListKeepsIt() = runTest {
         val linkedId = child.listItem.linkedId
-        child.listItem assign list.items.first()
+        child.loadImmediate(list.items.first())
 
-        child.listItem.link(linkedId)
+        child.loadImmediate(linkedId)
         preset.save(session)
 
         assertEquals("copied", linkedId)
@@ -116,7 +115,7 @@ class CSPresetNotFoundItemTest {
     fun deletingAnItemLeavesEveryPresetShowingItNotFound() = runTest {
         val other = CSPreset(parent, CSJsonObjectStore(), "other", list, { NotFoundPresetItem() })
             .manageItems().init()
-        other.listItem assign session
+        other.loadImmediate(session)
 
         preset.delete(session)
 

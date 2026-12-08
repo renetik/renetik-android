@@ -22,6 +22,9 @@
   with the smallest width as its height. `Context.isScreenWide` is removed.
 - `TextView.hideEndDrawableOnSmallWidth` is removed; it hid the drawable by
   device type, not by the width it has.
+- `CSPreset.listItem` and its `currentId` are read-only. `CSPreset.loadImmediate`
+  selects an item, or an id in place of `listItem.link(id)`. `reloadInternal()` is
+  renamed to `reloadImmediate()`.
 
 ## 2.0.1 — 2026-07-06
 

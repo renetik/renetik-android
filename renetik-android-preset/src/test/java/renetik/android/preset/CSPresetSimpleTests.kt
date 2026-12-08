@@ -60,7 +60,7 @@ class CSPresetSimpleTests {
         property.value = 10
         assertEquals(10, property.value)
 
-        preset.reloadInternal()
+        preset.reloadImmediate()
         assertEquals(5, property.value)
     }
 
@@ -81,7 +81,7 @@ class CSPresetSimpleTests {
         childPresetProperty.value = 10
         assertEquals(10, childPresetProperty.value)
 
-        preset.reloadInternal()
+        preset.reloadImmediate()
         advanceUntilIdle()
         assertEquals(5, childPresetProperty.value)
     }
@@ -115,7 +115,7 @@ class CSPresetSimpleTests {
         val item = childPreset.list.createItem(
             "childPresetProperty item", category = defaultCategory)
         childPreset.save(item)
-        childPreset.listItem assign item
+        childPreset.loadImmediate(item)
         advanceUntilIdle()
         assertEquals("""{
   "childPreset preset current": "childPresetProperty item",
@@ -125,7 +125,7 @@ class CSPresetSimpleTests {
   }
 }""", preset.store.data.toJson(formatted = true))
 
-        preset.reloadInternal()
+        preset.reloadImmediate()
         advanceUntilIdle()
         assert(expected = 1, preset.store.data.size)
         // Change: Not saving preset item on load and store load

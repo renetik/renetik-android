@@ -30,7 +30,7 @@ fun <PresetListItem : CSPresetItem,
         PresetList : CSPresetItemList<PresetListItem>,
         Preset : CSPreset<PresetListItem, PresetList>>
         Preset.init(): Preset = apply {
-    if (store.data.isEmpty()) reloadInternal()
+    if (store.data.isEmpty()) reloadImmediate()
     else if (overrides.isEnabled) overrides.onCreatedWithData()
 }
 

@@ -113,7 +113,7 @@ class ModuleChecks(private val context: Context) {
         property.value = 10
         runBlocking { preset.saveAsCurrent() }
         property.value = 20
-        preset.reloadInternal()
+        preset.reloadImmediate()
         check(property.value == 10)
         parent.destruct()
     }

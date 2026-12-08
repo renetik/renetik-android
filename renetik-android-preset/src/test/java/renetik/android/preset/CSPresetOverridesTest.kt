@@ -14,7 +14,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import renetik.android.core.base.CSTestApplication
-import renetik.android.core.lang.variable.assign
 import renetik.android.event.lifecycle.CSModel
 import renetik.android.json.CSJson
 import renetik.android.preset.CSPreset.Companion.CSPreset
@@ -68,14 +67,14 @@ class CSPresetOverridesTest {
     private fun loadSessionStoringLateTrack(stored: Map<String, Any?>) {
         session.store.reload(
             mapOf("late preset current" to single.id, "late preset store" to stored))
-        preset.listItem assign session
-        preset.reloadInternal()
+        preset.loadImmediate(session)
+        preset.reloadImmediate()
     }
 
     private fun loadSession(stored: Map<String, Any?>, linkedId: String = single.id) {
         session.store.reload(mapOf(track.listItem.key to linkedId, track.store.key to stored))
-        preset.listItem assign session
-        preset.reloadInternal()
+        preset.loadImmediate(session)
+        preset.reloadImmediate()
     }
 
     @Test
@@ -93,7 +92,7 @@ class CSPresetOverridesTest {
         loadSession(mapOf("pan" to "9"))
 
         single.store.set("volume", "3")
-        preset.reloadInternal()
+        preset.reloadImmediate()
 
         assertEquals(3, volume.value)
         assertEquals(9, pan.value)
@@ -165,7 +164,7 @@ class CSPresetOverridesTest {
     fun reloadingThePresetFromItsItemDropsWhatItsParentStored() {
         loadSession(mapOf("pan" to "9"))
 
-        track.reloadInternal()
+        track.reloadImmediate()
 
         assertEquals(2, pan.value)
         assertEquals(emptyMap<String, Any?>(), track.overrides.changes)

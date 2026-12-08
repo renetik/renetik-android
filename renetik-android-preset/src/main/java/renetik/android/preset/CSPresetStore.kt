@@ -33,7 +33,7 @@ class CSPresetStore(
         else {
             val data = parentStore.getMap(key)
 //            if (this.data == data) return
-            if (data.isNullOrEmpty()) preset.reloadInternal()
+            if (data.isNullOrEmpty()) preset.reloadImmediate()
             else preset.reloadStored(data)
         }
     }

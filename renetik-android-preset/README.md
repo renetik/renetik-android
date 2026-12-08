@@ -68,7 +68,7 @@ val preset = CSPreset(
 val tempo = preset.property(owner, "tempo", 120)
 tempo.value = 128
 
-preset.reloadInternal()  // restore values from the selected preset item
+preset.reloadImmediate()  // restore values from the selected preset item
 ```
 
 ### Core concepts

@@ -6,7 +6,7 @@ Build on top of the store module to give an app user-selectable configurations.
 # Package renetik.android.preset
 
 `CSPreset` and its `property` factories, plus `Preset.init()` and the
-save/reload lifecycle (`saveAsCurrent`, `reloadInternal`).
+save/reload lifecycle (`saveAsCurrent`, `reloadImmediate`).
 
 # Package renetik.android.preset.property
 

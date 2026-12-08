@@ -98,6 +98,12 @@ class CSPreset<PresetListItem : CSPresetItem,
         preset.eventDestruct { presets -= preset }
     }
 
+    /** Selects and loads [item], unless it is already selected; [reload] loads it again. */
+    fun loadImmediate(item: PresetListItem) = listItem.load(item)
+
+    /** Without an item of [itemId] in the list, the preset only keeps the id. */
+    fun loadImmediate(itemId: String) = listItem.load(itemId)
+
     suspend fun reload() {
         listItem.refreshItem()
         val item = listItem.value
@@ -105,8 +111,8 @@ class CSPreset<PresetListItem : CSPresetItem,
         reload(listItem.value)
     }
 
-    // Fron now used outside just in Metronome when ticks change to reset to default preset...
-    fun reloadInternal() = reload(listItem.value)
+    /** Loads the selected item again. */
+    fun reloadImmediate() = reload(listItem.value)
 
     internal fun reload(item: PresetListItem) {
         val isAlreadyReloading = isReloadInternal.isTrue

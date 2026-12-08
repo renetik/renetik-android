@@ -33,7 +33,7 @@ class ValuePresetPropertyTest {
         assertEquals(0, eventCount)
         value = "new value"
 
-        preset.reloadInternal()
+        preset.reloadImmediate()
         assertEquals("initial", value)
     }
 
@@ -54,7 +54,7 @@ class ValuePresetPropertyTest {
         val property = preset.property(parent, "key", default = 1).followPresetOnlyIfStored()
         property.value = 5
 
-        preset.reloadInternal()
+        preset.reloadImmediate()
         assertEquals(5, property.value)
         val savedPresetStore = CSJsonObjectStore(store.getMap(preset.store.key)!!)
         assertEquals(5, savedPresetStore.getInt("key"))
