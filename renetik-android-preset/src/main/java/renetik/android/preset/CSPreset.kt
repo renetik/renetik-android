@@ -76,11 +76,14 @@ class CSPreset<PresetListItem : CSPresetItem,
         get() = !listItem.isNotFound && isModifiedIn(listItem.value.store)
 
     private fun isModifiedIn(store: CSStore): Boolean =
-        properties.any { it.isTrackedModifiedIn(store) } || presets.any {
-            store.getMap(it.store.key)?.let { data ->
-                it.isModifiedIn(CSJsonObjectStore(it.overrides.fullData(data)))
-            } ?: it.isModifiedIn(it.listItem.value.store)
-        }
+        properties.any { it.isTrackedModifiedIn(store) } ||
+                presets.any { it.isModifiedInParent(store) }
+
+    /** Whether this inner preset differs from what [parentItemStore] loads into it. */
+    fun isModifiedInParent(parentItemStore: CSStore): Boolean =
+        parentItemStore.getMap(store.key)?.let { data ->
+            isModifiedIn(CSJsonObjectStore(overrides.fullData(data)))
+        } ?: isModifiedIn(listItem.value.store)
 
     fun <T : CSPresetKeyData> add(property: T): T {
         if (property in properties) unexpected()

@@ -14,6 +14,8 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import renetik.android.core.base.CSTestApplication
+import renetik.android.core.lang.variable.setFalse
+import renetik.android.core.lang.variable.setTrue
 import renetik.android.event.lifecycle.CSModel
 import renetik.android.json.CSJson
 import renetik.android.preset.CSPreset.Companion.CSPreset
@@ -63,6 +65,11 @@ class CSPresetOverridesTest {
     private fun trackPreset(key: String): CSPreset<CSPresetItem, TestCSPresetItemList> =
         CSPreset(parent, preset, key, singles, notFoundItem = { NotFoundPresetItem() })
             .apply { overrides.isEnabled = true }.init()
+
+    private fun innerPreset(
+        outer: CSPreset<*, *>, key: String, list: TestCSPresetItemList = singles
+    ): CSPreset<CSPresetItem, TestCSPresetItemList> =
+        CSPreset(parent, outer, key, list, notFoundItem = { NotFoundPresetItem() }).init()
 
     private fun loadSessionStoringLateTrack(stored: Map<String, Any?>) {
         session.store.reload(
@@ -158,6 +165,100 @@ class CSPresetOverridesTest {
         assertEquals(mapOf("pan" to "9"), late.overrides.changes)
         volume.value = 7
         assertEquals(mapOf("pan" to "9", "volume" to "7"), late.overrides.changes)
+    }
+
+    @Test
+    fun aValueSetInAnEarlierRunIsAChange() {
+        loadSessionStoringLateTrack(mapOf("pan" to "9"))
+        preset.store.set("late preset store",
+            mapOf("volume" to "1", "pan" to "9", "note" to "G", "session value" to "on"))
+
+        val late = trackPreset("late")
+        late.property(parent, "note", "none")
+        late.property(parent, "session value", "off").followPresetOnlyIfStored()
+
+        assertEquals(mapOf("pan" to "9", "note" to "G"), late.overrides.changes)
+    }
+
+    @Test
+    fun anInnerPresetModifiedInAnEarlierRunIsAChange() {
+        loadSessionStoringLateTrack(mapOf("pan" to "9"))
+        preset.store.set("late preset store", mapOf("volume" to "1", "pan" to "9",
+            "modified preset store" to mapOf("volume" to "8"),
+            "loaded preset store" to mapOf("volume" to "1")))
+
+        val late = trackPreset("late")
+        for (key in listOf("modified", "loaded"))
+            innerPreset(late, key).property(parent, "volume", 5).trackModified()
+
+        assertEquals(setOf("pan", "modified preset store"), late.overrides.changes.keys)
+    }
+
+    @Test
+    fun aValueKeptWhileItsItemLoadsIsAChange() {
+        pan.value = 9
+        pan.isFollowPreset.setFalse()
+
+        track.reloadImmediate()
+
+        assertEquals(mapOf("pan" to "9"), track.overrides.changes)
+    }
+
+    @Test
+    fun aDefaultKeptWhileItsItemStoresNoneIsNoChange() {
+        val kept = track.property(parent, "kept", 3)
+        kept.isFollowPreset.setFalse()
+
+        track.reloadImmediate()
+
+        assertEquals("3", track.store.data["kept"])
+        assertEquals(emptyMap<String, Any?>(), track.overrides.changes)
+    }
+
+    @Test
+    fun anInnerPresetKeptWhileItsItemLoadsStoresItsLinkWithItsData() {
+        val racks = TestCSPresetItemList("rack")
+        val keptRack = racks.createItem("kept", userCategory)
+        keptRack.store.reload(mapOf("gain" to "2"))
+        single.store.reload(mapOf("volume" to "1", "pan" to "2",
+            "fx preset current" to "rack", "fx preset store" to mapOf("gain" to "1")))
+        val fx = innerPreset(track, "fx", racks)
+        val gain = fx.property(parent, "gain", 0)
+        fx.loadImmediate(keptRack)
+        fx.isFollowStore.setFalse()
+        track.reloadImmediate()
+        fx.isFollowStore.setTrue()
+
+        loadSession(track.overrides.changes)
+
+        assertEquals(keptRack.id, fx.listItem.value.id)
+        assertEquals(2, gain.value)
+    }
+
+    @Test
+    fun anInnerPresetAsItsItemStoresItIsNoChange() {
+        single.store.reload(mapOf("volume" to "1", "pan" to "2",
+            "fx preset store" to mapOf("volume" to "8")))
+        val fx = innerPreset(track, "fx")
+        fx.property(parent, "volume", 5).trackModified()
+        innerPreset(fx, "written by load")
+
+        loadSession(emptyMap())
+
+        assertEquals(emptyMap<String, Any?>(), track.overrides.changes)
+    }
+
+    @Test
+    fun anInnerPresetNotFoundSinceAnEarlierRunStoresItsLinkWithItsData() {
+        loadSessionStoringLateTrack(mapOf("pan" to "9"))
+        val fxChanges = mapOf("fx preset current" to "deleted",
+            "fx preset store" to mapOf("volume" to "8"))
+        preset.store.set("late preset store", mapOf("volume" to "1", "pan" to "9") + fxChanges)
+
+        val late = trackPreset("late")
+        innerPreset(late, "fx").property(parent, "volume", 5)
+
+        assertEquals(mapOf("pan" to "9") + fxChanges, late.overrides.changes)
     }
 
     @Test
