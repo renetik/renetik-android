@@ -16,7 +16,7 @@ import renetik.android.store.isNotEmpty
 import renetik.android.store.property
 import renetik.android.store.property.saveTo
 
-/** The item a preset has selected. [CSPreset.loadImmediate] selects another. */
+/** The item a preset has selected. [CSPreset.load] and [CSPreset.loadImmediate] select another. */
 class CSPresetListItem<
         PresetItem : CSPresetItem,
         PresetList : CSPresetItemList<PresetItem>,

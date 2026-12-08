@@ -1,5 +1,7 @@
 package renetik.android.preset
 
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import renetik.android.core.kotlin.unexpected
 import renetik.android.core.lang.value.isTrue
 import renetik.android.core.lang.variable.setFalse
@@ -101,20 +103,37 @@ class CSPreset<PresetListItem : CSPresetItem,
         preset.eventDestruct { presets -= preset }
     }
 
-    /** Selects and loads [item], unless it is already selected; [reload] loads it again. */
+    /**
+     * [load], [reload] and [save] of a preset, the presets inside it and those it is in run one at
+     * a time, each waiting for the one before. What they run must not call them again.
+     */
+    private val mutex: Mutex by lazy { overrides.parent?.mutex ?: Mutex() }
+
+    /**
+     * Selects and loads [item] once a running load or save is done. For everything the user
+     * triggers. Does nothing when [item] is already selected; [reload] loads it again.
+     */
+    suspend fun load(item: PresetListItem) = mutex.withLock { loadImmediate(item) }
+
+    /** [load] by id. Without an item of [itemId] in the list, the preset only keeps the id. */
+    suspend fun load(itemId: String) = mutex.withLock { loadImmediate(itemId) }
+
+    /**
+     * [load] without waiting. Only for a load that is part of another load or a bigger change,
+     * where waiting could never end.
+     */
     fun loadImmediate(item: PresetListItem) = listItem.load(item)
 
-    /** Without an item of [itemId] in the list, the preset only keeps the id. */
     fun loadImmediate(itemId: String) = listItem.load(itemId)
 
-    suspend fun reload() {
+    suspend fun reload() = mutex.withLock {
         listItem.refreshItem()
         val item = listItem.value
         onReload.fire(item)
         reload(listItem.value)
     }
 
-    /** Loads the selected item again. */
+    /** Loads the selected item again without waiting, for the same cases as [loadImmediate]. */
     fun reloadImmediate() = reload(listItem.value)
 
     internal fun reload(item: PresetListItem) {
@@ -148,7 +167,7 @@ class CSPreset<PresetListItem : CSPresetItem,
      * Runs [onSaveToItem], then fires [eventSave]. A failing step reaches the caller and
      * [eventSave] does not fire. [edit] changes the data the step saves into the item.
      */
-    suspend fun save(item: PresetListItem, edit: (CSStore) -> Unit = {}) {
+    suspend fun save(item: PresetListItem, edit: (CSStore) -> Unit = {}) = mutex.withLock {
         onSaveToItem(item, edit)
         eventSave.fire(item)
     }
