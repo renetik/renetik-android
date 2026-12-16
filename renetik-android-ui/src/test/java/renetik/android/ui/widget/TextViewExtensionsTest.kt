@@ -1,5 +1,7 @@
 package renetik.android.ui.widget
 
+import android.view.MotionEvent
+import android.view.MotionEvent.ACTION_UP
 import android.widget.TextView
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -72,5 +74,26 @@ class TextViewExtensionsTest {
         textView.text("one")
         textView.text("two")
         assert(expected = 2, actual = changes)
+    }
+
+    @Test
+    fun withClearRunsOnClearWhenClearIconIsTapped() {
+        var clears = 0
+        textView.text("text").withClear { clears += 1 }.layout(0, 0, 200, 50)
+        assert(expected = 0, actual = clears)
+
+        textView.touchUp(x = 10f)
+        assert(expected = "text", actual = textView.text())
+        assert(expected = 0, actual = clears)
+
+        textView.touchUp(x = 199f)
+        assert(expected = "", actual = textView.text())
+        assert(expected = 1, actual = clears)
+    }
+
+    private fun TextView.touchUp(x: Float) {
+        val event = MotionEvent.obtain(0, 0, ACTION_UP, x, 10f, 0)
+        dispatchTouchEvent(event)
+        event.recycle()
     }
 }

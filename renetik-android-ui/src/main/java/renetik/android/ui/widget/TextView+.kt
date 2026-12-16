@@ -202,9 +202,9 @@ fun <T : TextView> T.withClear(onClear: ArgFun<T>? = null) = apply {
     setOnTouchListener { _, event ->
         if (event.action == ACTION_UP && event.x >= (width - this.compoundPaddingRight)) {
             text = ""
+            onClear?.invoke(this)
             return@setOnTouchListener true
         }
         false
     }
-    onClear?.let { onClear(this) }
 }
