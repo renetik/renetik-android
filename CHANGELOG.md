@@ -32,6 +32,9 @@
   container stayed not showing once the container was shown, so its
   `onShowUntilHide` registrations were missing until the next resume, and one
   hidden with its container kept counting as showing.
+- `CSVerticalTextView` measures again when its text changes. Before, text set
+  after the first layout was cut to the width the view takes on screen, so an
+  ellipsized title shrank to its first letters or disappeared.
 
 ## 2.0.1 — 2026-07-06
 

@@ -5,15 +5,20 @@ import android.graphics.Canvas
 import android.graphics.Matrix
 import android.graphics.Rect
 import android.graphics.RectF
+import android.text.TextUtils.TruncateAt.END
 import android.util.TypedValue.COMPLEX_UNIT_PX
 import android.view.Gravity
 import android.view.View.MeasureSpec.EXACTLY
 import android.view.View.MeasureSpec.makeMeasureSpec
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.FrameLayout
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import renetik.android.testing.CSAssert.assert
 import renetik.android.testing.TestApplication
 import renetik.android.testing.context
@@ -168,5 +173,29 @@ class CSVerticalTextViewTest {
         assert(expected = true, actual = multi.width() > single.width())
         assertEquals((300f - multi.height()) / 2f, multi.top, tolerance)
         assertEquals((40f - multi.width()) / 2f, multi.left, tolerance)
+    }
+
+    /** The room for a run is the height of the view, not the width it takes on screen. */
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun textSetAfterLayoutIsNotCutToTheColumnWidth() {
+        val view = CSVerticalTextView(context).apply {
+            ellipsize = END
+            maxLines = 1
+            text = "1: Grand Piano"
+        }
+        val parent = FrameLayout(context)
+        parent.addView(view, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT))
+        fun layOutParent() {
+            parent.measure(makeMeasureSpec(20, EXACTLY), makeMeasureSpec(400, EXACTLY))
+            parent.layout(0, 0, 20, 400)
+        }
+        layOutParent()
+
+        view.text = "2: Grand Piano"
+        layOutParent()
+
+        assertEquals("2: Grand Piano", view.layout.text.toString())
+        assertEquals(0, view.layout.getEllipsisCount(0))
     }
 }

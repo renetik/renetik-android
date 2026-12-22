@@ -61,6 +61,17 @@ class CSVerticalTextView @JvmOverloads constructor(
         }
     }
 
+    /**
+     * TextView lays changed text out for the width of the view, which is the height of the rotated
+     * run, and keeps that layout when its height stays the same. Measuring gives the run its room.
+     */
+    override fun onTextChanged(
+        text: CharSequence?, start: Int, lengthBefore: Int, lengthAfter: Int
+    ) {
+        super.onTextChanged(text, start, lengthBefore, lengthAfter)
+        requestLayout()
+    }
+
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val parentHeight = MeasureSpec.getSize(heightMeasureSpec)
         val parentWidth = MeasureSpec.getSize(widthMeasureSpec)
