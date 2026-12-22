@@ -35,6 +35,10 @@
 - `CSVerticalTextView` measures again when its text changes. Before, text set
   after the first layout was cut to the width the view takes on screen, so an
   ellipsized title shrank to its first letters or disappeared.
+- `CSSwipeDetector` fires once per gesture and presses its view while the finger
+  moves towards a swipe. It follows the finger that started the gesture in
+  screen coordinates. Before, lifting one of two fingers, or the view moving
+  under a still finger, counted as a swipe.
 
 ## 2.0.1 — 2026-07-06
 
