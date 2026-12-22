@@ -6,6 +6,8 @@ import android.view.View
 import android.view.View.GONE
 import android.view.View.INVISIBLE
 import android.view.View.VISIBLE
+import android.view.ViewGroup
+import androidx.core.view.children
 import renetik.android.core.kotlin.primitives.isTrue
 import renetik.android.core.lang.value.isTrue
 import renetik.android.event.change.CSHasChangeValue
@@ -13,8 +15,10 @@ import renetik.android.event.change.onValue
 import renetik.android.event.registration.CSRegistration
 import renetik.android.ui.protocol.CSVisibility
 
-inline fun <T : View> T.updateVisibility() {
+/** Updates this view's CSView, or in a plain container the nearest ones inside, which update theirs. */
+fun View.updateVisibility() {
     (tag as? CSVisibility)?.updateVisibility()
+        ?: (this as? ViewGroup)?.children?.toList()?.forEach(View::updateVisibility)
 }
 
 inline val <T : View> T.isVisible get() = visibility == VISIBLE

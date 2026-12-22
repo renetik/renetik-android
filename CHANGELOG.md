@@ -26,6 +26,12 @@
   selects an item and waits for a running load or save; `loadImmediate(item)`
   does not wait. Both also take an id, which replaces `listItem.link(id)`.
   `reloadInternal()` is renamed to `reloadImmediate()`.
+- `View.show()`, `gone()`, `visible()` and the functions built on them update
+  `isVisibility` of the `CSView`s inside a plain container, one that is no
+  `CSView` itself. Before, a `CSView` created or resumed inside a hidden
+  container stayed not showing once the container was shown, so its
+  `onShowUntilHide` registrations were missing until the next resume, and one
+  hidden with its container kept counting as showing.
 
 ## 2.0.1 — 2026-07-06
 
