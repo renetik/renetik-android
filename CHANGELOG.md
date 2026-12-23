@@ -38,7 +38,8 @@
 - `CSSwipeDetector` fires once per gesture and presses its view while the finger
   moves towards a swipe. It follows the finger that started the gesture in
   screen coordinates. Before, lifting one of two fingers, or the view moving
-  under a still finger, counted as a swipe.
+  under a still finger, counted as a swipe, and every move too short for a swipe
+  clicked the view.
 
 ## 2.0.1 — 2026-07-06
 

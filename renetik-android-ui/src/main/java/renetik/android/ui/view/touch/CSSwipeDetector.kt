@@ -1,5 +1,6 @@
 package renetik.android.ui.view.touch
 
+import android.annotation.SuppressLint
 import android.view.MotionEvent
 import android.view.MotionEvent.ACTION_CANCEL
 import android.view.MotionEvent.ACTION_DOWN
@@ -10,7 +11,6 @@ import android.view.View
 import android.view.ViewConfiguration
 import renetik.android.core.kotlin.primitives.dp
 import renetik.android.core.logging.CSLog.logDebug
-import renetik.android.event.CSEvent.Companion.event
 import renetik.android.ui.view.touch.CSSwipeDetector.CSSwipeType.BottomToTop
 import renetik.android.ui.view.touch.CSSwipeDetector.CSSwipeType.LeftToRight
 import renetik.android.ui.view.touch.CSSwipeDetector.CSSwipeType.RightToLeft
@@ -26,21 +26,17 @@ import kotlin.math.abs
 class CSSwipeDetector(
     view: View,
     private val distance: Int = 30.dp,
-    action: (CSSwipeType) -> Unit,
+    private val action: (CSSwipeType) -> Unit,
 ) : View.OnTouchListener {
 
     private var downX = 0F
     private var downY = 0F
-    private var upX = 0F
-    private var upY = 0F
     private var pointerId = 0
     private var isFinished = false
     private val touchSlop = ViewConfiguration.get(view.context).scaledTouchSlop
-    private val eventSwipe = event<CSSwipeType>()
 
     init {
         view.setOnTouchListener(this)
-        eventSwipe.listen(action)
     }
 
     enum class CSSwipeType {
@@ -49,7 +45,7 @@ class CSSwipeDetector(
 
     private fun onSwipe(view: View, type: CSSwipeType) {
         finish(view)
-        eventSwipe.fire(type)
+        action(type)
         logDebug { "$type" }
     }
 
@@ -62,6 +58,21 @@ class CSSwipeDetector(
     private fun MotionEvent.screenX(index: Int) = getX(index) + rawX - x
     private fun MotionEvent.screenY(index: Int) = getY(index) + rawY - y
 
+    private fun onMove(view: View, event: MotionEvent) {
+        val pointer = event.findPointerIndex(pointerId)
+        if (isFinished || pointer < 0) return
+        val deltaX = event.screenX(pointer) - downX
+        val deltaY = event.screenY(pointer) - downY
+        when {
+            deltaX > distance -> onSwipe(view, LeftToRight)
+            deltaX < -distance -> onSwipe(view, RightToLeft)
+            deltaY > distance -> onSwipe(view, TopToBottom)
+            deltaY < -distance -> onSwipe(view, BottomToTop)
+            maxOf(abs(deltaX), abs(deltaY)) > touchSlop -> view.isPressed = true
+        }
+    }
+
+    @SuppressLint("ClickableViewAccessibility")
     override fun onTouch(view: View, event: MotionEvent): Boolean {
         when (event.actionMasked) {
             ACTION_DOWN -> {
@@ -69,64 +80,15 @@ class CSSwipeDetector(
                 downX = event.screenX(0)
                 downY = event.screenY(0)
                 isFinished = false
-                return true
             }
 
-            ACTION_MOVE -> {
-                val pointer = event.findPointerIndex(pointerId)
-                if (isFinished || pointer < 0) return true
-                upX = event.screenX(pointer)
-                upY = event.screenY(pointer)
-
-                val deltaX = downX - upX
-                val deltaY = downY - upY
-                if (maxOf(abs(deltaX), abs(deltaY)) > touchSlop) view.isPressed = true
-
-                // swipe horizontal?
-                if (abs(deltaX) > distance) {
-                    // left or right
-                    if (deltaX < 0) {
-                        onSwipe(view, LeftToRight)
-                        return true
-                    }
-                    if (deltaX > 0) {
-                        onSwipe(view, RightToLeft)
-                        return true
-                    }
-                } else
-                    logDebug {
-                        "Swipe was only ${abs(deltaX)} long, " +
-                                "need at least $distance"
-                    }
-
-                // swipe vertical?
-                if (abs(deltaY) > distance) {
-                    // top or down
-                    if (deltaY < 0) {
-                        onSwipe(view, TopToBottom)
-                        return true
-                    }
-                    if (deltaY > 0) {
-                        onSwipe(view, BottomToTop)
-                        return true
-                    }
-                } else {
-                    logDebug {
-                        "Swipe was only ${abs(deltaX)} long, " +
-                                "need at least $distance"
-                    }
-                    view.performClick()
-                }
-            }
+            ACTION_MOVE -> onMove(view, event)
 
             ACTION_POINTER_UP ->
                 if (event.getPointerId(event.actionIndex) == pointerId) finish(view)
 
             ACTION_UP, ACTION_CANCEL -> finish(view)
         }
-        return false
+        return true
     }
-
 }
-
-
